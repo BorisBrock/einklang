@@ -81,7 +81,7 @@ endif()
 # ENet — single-header UDP networking library
 FetchContent_Declare(
     enet
-    URL https://github.com/zpl-c/enet/releases/download/v2.7.0/enet.h
+    URL https://github.com/zpl-c/enet/releases/download/v2.7.3/enet.h
     DOWNLOAD_NO_EXTRACT TRUE
 )
 
@@ -94,7 +94,7 @@ set(FLATBUFFERS_INSTALL        OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(
     flatbuffers
     GIT_REPOSITORY https://github.com/google/flatbuffers.git
-    GIT_TAG        v25.12.19
+    GIT_TAG        v26.12.11
     GIT_SHALLOW    TRUE
     SYSTEM
 )
@@ -115,15 +115,15 @@ FetchContent_Declare(
 # SQLite — single-file amalgamation, no external dependencies
 FetchContent_Declare(
     sqlite3
-    URL      https://www.sqlite.org/2026/sqlite-amalgamation-3540100.zip
-    URL_HASH SHA3_256=92281c86e2957f9b9305890f9ac04204caa7b677cc868dc326d942689df28e30
+    URL      https://www.sqlite.org/2026/sqlite-amalgamation-3550000.zip
+    URL_HASH SHA3_256=d1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214
 )
 
 # miniaudio — single-header audio I/O library
 FetchContent_Declare(
     miniaudio
     GIT_REPOSITORY https://github.com/mackron/miniaudio.git
-    GIT_TAG        0.11.25
+    GIT_TAG        0.11.26
     GIT_SHALLOW    TRUE
     SOURCE_SUBDIR  _no_cmake_ # header-only use; skip miniaudio's own CMake project
 )
@@ -151,8 +151,8 @@ FetchContent_Declare(
 )
 FetchContent_Declare(
     stb_image_write
-    URL      https://raw.githubusercontent.com/nothings/stb/a7d4c2175630e1ea5b6f8dd00ab96fed0b97b96d/stb_image_write.h
-    URL_HASH SHA256=cbd5f0ad7a9cf4468affb36354a1d2338034f2c12473cf1a8e32053cb6914a05
+    URL      https://raw.githubusercontent.com/nothings/stb/21866938dc8288aec83f31bb02e655a0d3847cd7/stb_image_write.h
+    URL_HASH SHA256=5d89edc8bffd848f3e138b2a1dbec67aadbed591894bde16ade7c83dc233af9b
     DOWNLOAD_NO_EXTRACT TRUE
 )
 
@@ -469,8 +469,8 @@ if(EINKLANG_BUILD_TESTS)
     # doctest — single-header unit test framework
     FetchContent_Declare(
         doctest
-        URL      https://raw.githubusercontent.com/doctest/doctest/v2.4.12/doctest/doctest.h
-        URL_HASH SHA256=94029a7d32da24a56249658147dbd2b33ff0b9ed665295cbbaf19aafff5b0ced
+        URL      https://raw.githubusercontent.com/doctest/doctest/v2.5.3/doctest/doctest.h
+        URL_HASH SHA256=cfd518a3ef90f67e1f3ba514df23fb3627437de1a2feeba78cf5062a40021421
         DOWNLOAD_NO_EXTRACT TRUE
     )
     FetchContent_MakeAvailable(doctest)

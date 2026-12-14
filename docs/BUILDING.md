@@ -9,11 +9,11 @@ All dependencies are fetched automatically via CMake's `FetchContent` and pinned
 | Library | Version | Purpose |
 |---|---|---|
 | [saucer](https://github.com/saucer/saucer) | 8.0.5 | Cross-platform WebView GUI (client) |
-| [ENet](https://github.com/zpl-c/enet) | 2.7.0 | UDP networking |
-| [FlatBuffers](https://github.com/google/flatbuffers) | 25.12.19 | Binary protocol serialization |
+| [ENet](https://github.com/zpl-c/enet) | 2.7.3 | UDP networking |
+| [FlatBuffers](https://github.com/google/flatbuffers) | 26.12.11 | Binary protocol serialization |
 | [yaml-cpp](https://github.com/jbeder/yaml-cpp) | 0.9.0 | Configuration file parsing |
-| [SQLite](https://www.sqlite.org) | 3.54.1 | Chat history persistence (server) |
-| [miniaudio](https://github.com/mackron/miniaudio) | 0.11.25 | Audio I/O (client) |
+| [SQLite](https://www.sqlite.org) | 3.55.0 | Chat history persistence (server) |
+| [miniaudio](https://github.com/mackron/miniaudio) | 0.11.26 | Audio I/O (client) |
 | [Opus](https://github.com/xiph/opus) | 1.6.1 | Low-latency audio codec (client) |
 
 ## Prerequisites

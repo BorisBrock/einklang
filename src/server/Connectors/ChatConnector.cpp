@@ -19,7 +19,7 @@ void ChatConnector::Connect(ClientPacketHandler& packetHandler, ChatRoomManager&
     }
 
     const auto* session = static_cast<const PeerSessionData*>(peer->data);
-    std::println("[Chat] [{}] {}: {}", session->roomName, session->userName, text);
+    std::println("[Chat] [{}] {} sent a message ({} bytes).", session->roomName, session->userName, text.size());
 
     ChatRoom* room = chatRoomManager.FindRoom(session->roomName);
     if (room != nullptr)
