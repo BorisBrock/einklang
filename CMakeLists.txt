@@ -416,6 +416,7 @@ if(WIN32)
         target_link_options(EinklangClientApp PRIVATE "LINKER:/ENTRY:mainCRTStartup")
     endif()
     target_compile_definitions(EinklangClientApp PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_link_libraries(EinklangClientApp PRIVATE dwmapi)
 endif()
 
 target_link_libraries(EinklangClientApp PRIVATE

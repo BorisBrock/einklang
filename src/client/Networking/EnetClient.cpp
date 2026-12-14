@@ -1,4 +1,5 @@
 #include <chrono>
+#include <cstdio>
 #include <print>
 #include <stdint.h>
 #include <thread>
@@ -106,6 +107,7 @@ void EnetClient::FlushOutboundQueue()
 
   for (auto& pkt : local)
   {
+    if (pkt.channel != 2) std::println("[DIAG] send ch={} len={}", pkt.channel, pkt.data.size()); // TEMP DIAGNOSTICS
     ENetPacket* ep = enet_packet_create(pkt.data.data(), pkt.data.size(), pkt.flags);
     if (!ep)
       continue;
@@ -191,8 +193,35 @@ void EnetClient::StartAsyncEventLoop()
   {
     ENetEvent event;
 
+    // TEMP DIAGNOSTICS (connection-drop investigation) — remove when done
+    const auto diagStart = std::chrono::steady_clock::now();
+    auto diagNextDump = diagStart;
+    std::uint64_t diagRecvEvents = 0;
+    auto diagDump = [&](const char* reason)
+    {
+      const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - diagStart).count();
+      const enet_uint32 now = enet_time_get();
+      std::println("[DIAG] t={}ms {} udpIn={} udpOut={} recvEvents={} peerPktSent={} peerPktLost={} "
+                   "rtt={} rttVar={} mtu={} inTransit={} sinceLastRecv={}ms earliestTimeoutAge={}ms "
+                   "bytesIn={} bytesOut={} state={}",
+                   ms, reason, mClient->totalReceivedPackets, mClient->totalSentPackets, diagRecvEvents,
+                   mPeer->totalPacketsSent, mPeer->totalPacketsLost, mPeer->roundTripTime,
+                   mPeer->roundTripTimeVariance, mPeer->mtu, mPeer->reliableDataInTransit,
+                   ENET_TIME_DIFFERENCE(now, mPeer->lastReceiveTime),
+                   mPeer->earliestTimeout ? ENET_TIME_DIFFERENCE(now, mPeer->earliestTimeout) : 0,
+                   mPeer->totalDataReceived, mPeer->totalDataSent, static_cast<int>(mPeer->state));
+      std::fflush(stdout);
+    };
+
     while (mKeepEventLoopRunning)
     {
+      if (std::chrono::steady_clock::now() >= diagNextDump)
+      {
+        diagDump("tick");
+        diagNextDump += std::chrono::seconds(1);
+      }
+
       // 1. Drain the outbound queue first so callers see minimal send latency.
       //    All enet_peer_send / enet_host_flush calls happen exclusively on
       //    this thread — no external mutex needed around ENet API calls.
@@ -211,12 +240,16 @@ void EnetClient::StartAsyncEventLoop()
       switch (event.type)
       {
       case ENET_EVENT_TYPE_RECEIVE:
+        ++diagRecvEvents;
+        if (event.packet->dataLength > 1000 || event.channelID != 2)
+          std::println("[DIAG] recv ch={} len={}", event.channelID, event.packet->dataLength);
         mPacketHandler.HandlePacket(event.packet->data, event.packet->dataLength);
         enet_packet_destroy(event.packet);
         break;
 
       case ENET_EVENT_TYPE_DISCONNECT:
       case ENET_EVENT_TYPE_DISCONNECT_TIMEOUT:
+        diagDump("LOST");
         std::println("Connection to {}:{} lost{}.", mConnectedHost, mConnectedPort,
                      event.type == ENET_EVENT_TYPE_DISCONNECT_TIMEOUT ? " (timeout)" : "");
         event.peer->data = NULL;

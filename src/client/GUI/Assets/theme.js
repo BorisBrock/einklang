@@ -31,6 +31,8 @@ function applyTheme(id) {
   const root  = document.documentElement;
   root.dataset.theme   = theme.mode;   // Pico base (light / dark)
   root.dataset.palette = theme.id;     // our color tokens
+  // Native title bar (Windows only; GTK follows the system setting)
+  window.saucer?.exposed?.set_dark_title_bar?.(theme.mode === "dark")?.catch(() => {});
   return theme.id;
 }
 

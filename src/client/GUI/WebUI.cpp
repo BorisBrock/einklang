@@ -10,6 +10,7 @@
 #ifdef _WIN32
 #  include <windows.h>
 #  include <shellapi.h> // ShellExecuteW; excluded by WIN32_LEAN_AND_MEAN
+#  include <dwmapi.h>   // DwmSetWindowAttribute (dark title bar)
 // Provide the win32 stable_natives<window> specialization without including
 // webview2.hpp, which would drag in the WebView2 SDK header (not in our path).
 // module.hpp (pulled in by smartview.hpp) declares the base template.
@@ -67,6 +68,21 @@ int WebUI::Run()
         SendMessage(hwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(hBig));
       if (auto* hSmall = loadIco(GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON)))
         SendMessage(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(hSmall));
+    }
+
+    // Windows draws a light title bar unless asked otherwise.  Its mode follows
+    // the app theme: theme.js calls set_dark_title_bar() whenever a theme is
+    // applied.  Start dark (the default theme) so the window doesn't flash.
+    {
+      auto *const hwnd = window->native<true>().hwnd;
+      auto setDarkTitleBar = [hwnd](bool dark) {
+        // DWMWA_USE_IMMERSIVE_DARK_MODE; spelled out for older SDK headers.
+        constexpr DWORD kUseImmersiveDarkMode = 20;
+        const BOOL value = dark ? TRUE : FALSE;
+        DwmSetWindowAttribute(hwnd, kUseImmersiveDarkMode, &value, sizeof(value));
+      };
+      setDarkTitleBar(true);
+      webview->expose("set_dark_title_bar", setDarkTitleBar);
     }
 #endif
 
